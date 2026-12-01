@@ -1,294 +1,329 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Poèmes d’Amour</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SafeLinux Quiz — test your Linux commands, permissions, networking, and cybersecurity knowledge.">
+  <title>SafeLinux Quiz</title>
   <style>
+    :root {
+      --bg: #07111f;
+      --panel: #101d2e;
+      --panel-2: #16243a;
+      --text: #edf7ff;
+      --muted: #9ab0c8;
+      --accent: #46e5a3;
+      --accent-2: #43a6ff;
+      --danger: #ff6b7a;
+      --warning: #ffc66d;
+      --border: rgba(255,255,255,.09);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(to right, #eac1f5, #ffe4e1);
-      color: #333;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(67,166,255,.12), transparent 26rem),
+        radial-gradient(circle at 85% 80%, rgba(70,229,163,.10), transparent 24rem),
+        var(--bg);
     }
 
-    .container {
-      max-width: 500px;
-      margin: 60px auto;
-      padding: 30px;
-      background: white;
-      border-radius: 15px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
     }
 
-    input, button, select {
-      display: block;
-      width: 100%;
-      padding: 12px;
-      margin-top: 10px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-    }
-
-    button {
-      background-color: #ff69b4;
-      color: white;
-      border: none;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background-color: #ff1493;
-    }
-
-    .error-msg {
-      color: red;
-      margin-top: 10px;
-    }
-
-    .poeme-list {
-      margin-top: 20px;
-    }
-
-    .poeme {
-      background: #fff0f5;
-      margin-bottom: 15px;
-      padding: 12px;
-      border-radius: 10px;
-      box-shadow: 0 0 6px rgba(0,0,0,0.1);
-      position: relative;
-    }
-
-    .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background-color: #ff69b4;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    header {
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 24px;
     }
 
-    footer {
-      text-align: center;
-      margin-top: 40px;
-      color: #666;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      border: 1px solid rgba(70,229,163,.28); border-radius: 12px;
+      background: rgba(70,229,163,.08); color: var(--accent); font-size: 22px;
+      box-shadow: 0 10px 30px rgba(70,229,163,.08);
+    }
+    .brand h1 { margin: 0; font-size: clamp(20px, 3vw, 28px); letter-spacing: -.04em; }
+    .brand h1 span { color: var(--accent); }
+
+    .score-pill, .timer-pill {
+      border: 1px solid var(--border); background: rgba(16,29,46,.75);
+      border-radius: 999px; padding: 9px 14px; color: var(--muted);
+    }
+    .score-pill strong, .timer-pill strong { color: var(--text); }
+
+    .layout { display: grid; grid-template-columns: 220px 1fr; gap: 18px; }
+
+    .sidebar, .quiz-card {
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, rgba(16,29,46,.96), rgba(11,22,36,.96));
+      border-radius: 18px;
+    }
+
+    .sidebar { padding: 14px; height: fit-content; }
+    .sidebar-label { margin: 4px 8px 10px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
+
+    .category-btn {
+      width: 100%; border: 0; border-radius: 10px; background: transparent;
+      color: var(--muted); padding: 12px; text-align: left; margin: 2px 0;
+      transition: .2s ease;
+    }
+    .category-btn:hover { background: rgba(255,255,255,.04); color: var(--text); }
+    .category-btn.active { background: rgba(70,229,163,.10); color: var(--accent); }
+
+    .quiz-card { min-height: 520px; padding: clamp(20px, 4vw, 38px); position: relative; overflow: hidden; }
+    .quiz-card::after {
+      content: ""; position: absolute; width: 220px; height: 220px; right: -130px; bottom: -160px;
+      border: 1px solid rgba(70,229,163,.12); border-radius: 50%; box-shadow: 0 0 0 30px rgba(70,229,163,.025), 0 0 0 60px rgba(70,229,163,.015);
+    }
+
+    .progress-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+    .progress-track { height: 6px; flex: 1; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; }
+    .question-count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+
+    .tag { display: inline-flex; padding: 6px 9px; border-radius: 6px; background: rgba(67,166,255,.10); color: #82bfff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .question { max-width: 760px; margin: 17px 0 24px; font-size: clamp(21px, 3vw, 30px); line-height: 1.25; letter-spacing: -.025em; }
+
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .answer {
+      min-height: 64px; display: flex; align-items: center; gap: 12px;
+      border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.025);
+      color: var(--text); padding: 12px 14px; text-align: left; transition: .18s ease;
+    }
+    .answer:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(67,166,255,.42); background: rgba(67,166,255,.06); }
+    .answer-letter { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 8px; background: var(--panel-2); color: var(--muted); font-weight: 800; }
+    .answer.correct { border-color: rgba(70,229,163,.55); background: rgba(70,229,163,.10); }
+    .answer.correct .answer-letter { background: var(--accent); color: #062016; }
+    .answer.wrong { border-color: rgba(255,107,122,.55); background: rgba(255,107,122,.09); }
+    .answer.wrong .answer-letter { background: var(--danger); color: white; }
+
+    .feedback { min-height: 58px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+    .feedback strong { color: var(--text); }
+
+    .actions { display: flex; justify-content: flex-end; min-height: 44px; }
+    .primary-btn, .secondary-btn {
+      border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 800;
+    }
+    .primary-btn { background: var(--accent); color: #07170f; }
+    .primary-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .secondary-btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+    .result { display: none; min-height: 440px; place-items: center; text-align: center; }
+    .result.visible { display: grid; }
+    .result-icon { width: 86px; height: 86px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; background: rgba(70,229,163,.10); border: 1px solid rgba(70,229,163,.25); color: var(--accent); font-size: 38px; }
+    .result h2 { margin: 0 0 8px; font-size: 32px; }
+    .result p { color: var(--muted); margin: 0 0 22px; }
+    .result-score { font-size: 48px; font-weight: 900; color: var(--accent); }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: flex; gap: 6px; overflow-x: auto; padding: 8px; }
+      .sidebar-label { display: none; }
+      .category-btn { width: auto; white-space: nowrap; margin: 0; }
+      .answers { grid-template-columns: 1fr; }
+      .quiz-card { min-height: 560px; }
     }
   </style>
 </head>
 <body>
-  <div class="container" id="auth">
-    <h2>Connexion</h2>
-    <form id="login-form">
-      <input type="text" id="username" placeholder="Nom d'utilisateur" required>
-      <input type="password" id="password" placeholder="Mot de passe" required>
-      <button type="submit">Se connecter</button>
-      <p id="error-msg" class="error-msg"></p>
-    </form>
-    <p>Pas de compte ? <a href="#" onclick="showRegister()">Créer un compte</a></p>
-
-    <div id="register" style="display: none;">
-      <h2>Inscription</h2>
-      <form id="register-form">
-        <input type="text" id="new-username" placeholder="Nouveau nom" required>
-        <input type="password" id="new-password" placeholder="Nouveau mot de passe" required>
-        <button type="submit">S'inscrire</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="container" id="app" style="display: none;">
-    <header>
-      <h3>💖 Poèmes d’Amour</h3>
-      <select id="language-selector">
-        <option value="fr">Français</option>
-        <option value="en">English</option>
-        <option value="sw">Swahili</option>
-        <option value="ln">Lingala</option>
-      </select>
-      <button onclick="logout()">Déconnexion</button>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">$_</div>
+        <h1>SafeLinux <span>Quiz</span></h1>
+      </div>
+      <div class="score-pill">Score <strong id="score">0</strong></div>
     </header>
-    <div id="poeme-list" class="poeme-list"></div>
-  </div>
 
-  <footer>© Veikko Create</footer>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Quiz categories">
+        <p class="sidebar-label">Categories</p>
+        <button class="category-btn active" data-category="All">All topics</button>
+        <button class="category-btn" data-category="Commands">Commands</button>
+        <button class="category-btn" data-category="Users & Permissions">Users & Permissions</button>
+        <button class="category-btn" data-category="Networking">Networking</button>
+        <button class="category-btn" data-category="Cybersecurity">Cybersecurity</button>
+      </aside>
+
+      <section class="quiz-card">
+        <div id="quiz">
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+            <div class="question-count" id="questionCount">1 / 10</div>
+          </div>
+          <span class="tag" id="categoryTag">Commands</span>
+          <h2 class="question" id="question">Loading question…</h2>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="actions">
+            <button class="primary-btn" id="nextBtn" disabled>Next question →</button>
+          </div>
+        </div>
+
+        <div class="result" id="result">
+          <div>
+            <div class="result-icon">✓</div>
+            <h2>Quiz complete</h2>
+            <p id="resultMessage">Strong Linux fundamentals.</p>
+            <div class="result-score" id="resultScore">0 / 10</div>
+            <div style="margin-top:20px"><button class="secondary-btn" id="restartBtn">Restart quiz</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 
   <script>
-    const poems = {
-  "fr": [
-    "Ton sourire éclaire mes jours sombres.",
-    "Mon cœur bat pour toi chaque seconde.",
-    "L’amour que j’ai pour toi dépasse les mots.",
-    "Chaque battement de mon cœur murmure ton nom.",
-    "Tu es ma lumière dans l’obscurité.",
-    "Ton regard me réchauffe plus que le soleil.",
-    "Aucune distance ne peut éteindre ce que je ressens pour toi.",
-    "Je t’aime comme on respire, sans y penser.",
-    "Ta voix est la mélodie de mon bonheur.",
-    "Avec toi, chaque instant devient éternité.",
-    "Tu es l’âme sœur que mon cœur attendait.",
-    "Même le silence parle quand je pense à toi.",
-    "Je t’aime sans condition, sans raison, sans fin.",
-    "Chaque matin est beau quand il commence par toi.",
-    "Mon cœur t’appartient et ne veut personne d’autre.",
-    "Dans tes bras, je trouve la paix.",
-    "Tu es la poésie de ma vie.",
-    "Je rêve de toi même éveillé.",
-    "L’amour que j’ai pour toi ne connaît pas d’horizon.",
-    "Tu es ma destination préférée."
-  ],
-  "en": [
-    "Your smile lights up my darkest days.",
-    "My heart beats for you every second.",
-    "The love I have for you goes beyond words.",
-    "Every heartbeat whispers your name.",
-    "You are my light in the dark.",
-    "Your eyes warm me more than the sun.",
-    "No distance can erase what I feel for you.",
-    "I love you like breathing — effortlessly.",
-    "Your voice is the melody of my joy.",
-    "With you, every moment is forever.",
-    "You are the soulmate my heart was waiting for.",
-    "Even silence speaks when I think of you.",
-    "I love you unconditionally, endlessly.",
-    "Every morning is beautiful with you in it.",
-    "My heart belongs to you and no one else.",
-    "In your arms, I find peace.",
-    "You are the poetry of my life.",
-    "I dream of you while I’m awake.",
-    "My love for you has no end.",
-    "You are my favorite place to be."
-  ],
-  "sw": [
-    "Tabasamu lako linang'aa kila siku yangu.",
-    "Moyo wangu hupiga kwa ajili yako kila sekunde.",
-    "Upendo wangu kwako hauna mipaka.",
-    "Kila pumzi ni wimbo wa mapenzi yangu kwako.",
-    "Wewe ni mwangaza wa giza langu.",
-    "Macho yako hunipa joto kuliko jua.",
-    "Umbali hauwezi kufuta hisia zangu.",
-    "Nakupenda kama kupumua — bila kujua.",
-    "Sauti yako ni muziki wa furaha yangu.",
-    "Pamoja na wewe, kila wakati ni wa milele.",
-    "Wewe ndiye roho rafiki niliyesubiri.",
-    "Kimya huongea nifikiriapo juu yako.",
-    "Nakupenda bila masharti wala mwisho.",
-    "Asubuhi huangaza nikuonapo.",
-    "Moyo wangu ni wako peke yako.",
-    "Katika mikono yako napata amani.",
-    "Wewe ni mashairi ya maisha yangu.",
-    "Nakuota hata nikiwa macho.",
-    "Upendo wangu hauna mpaka.",
-    "Wewe ni mahali pazuri zaidi."
-  ],
-  "ln": [
-    "Poso na yo epelisaka motema na ngai.",
-    "Motema na ngai ebetaka mpo na yo.",
-    "Bolingo na ngai ezali likolo ya maloba.",
-    "Bampema nyonso na ngai ezali lokola bolingo.",
-    "Ozali pole na molili ya bomoi na ngai.",
-    "Misisa na yo ekotisaka ngai kimia koleka moi.",
-    "Esika ezali mosika, kasi motema etikali pene.",
-    "Nalingi yo lokola kopema — kozanga komiyeba.",
-    "Loboko na yo ezali lolenge ya libaku.",
-    "Na yo, tango ekozala se tango ya bolingo.",
-    "Ozali elengi ya motema na ngai.",
-    "Ntango nyonso, nakanisaka yo.",
-    "Bolingo na ngai epusana te.",
-    "Tongo nyonso ezalaka kitoko na yo.",
-    "Motema na ngai ezali na kombo na yo.",
-    "Na maboko na yo, nakutaka kimya.",
-    "Ozali ndoto ya mokolo na butu.",
-    "Nakanisaka yo ata ntango nazali kolala te.",
-    "Bolingo oyo ezali ya solo.",
-    "Ozali esika ya sika na bomoyi na ngai."
-  ],
-};
+    const questions = [
+      { category: "Commands", question: "Which command lists files and directories in the current directory?", answers: ["ls", "cd", "pwd", "mkdir"], correct: 0, explanation: "ls lists directory contents. pwd prints the current directory." },
+      { category: "Commands", question: "Which command displays the pathname of the current working directory?", answers: ["whoami", "pwd", "tree", "dir"], correct: 1, explanation: "pwd means 'print working directory'." },
+      { category: "Commands", question: "What does the grep command do?", answers: ["Renames files", "Searches text patterns", "Shows disk usage", "Downloads files"], correct: 1, explanation: "grep searches files or input for matching text patterns." },
+      { category: "Commands", question: "Which command changes file ownership?", answers: ["chmod", "chown", "chgrp", "stat"], correct: 1, explanation: "chown changes a file's owner and optionally its group." },
+      { category: "Commands", question: "Which command creates an empty file or updates a file's timestamp?", answers: ["touch", "cat", "echo", "cp"], correct: 0, explanation: "touch creates an empty file or updates an existing file's timestamps." },
+      { category: "Users & Permissions", question: "Which numeric permission represents read, write, and execute for the owner?", answers: ["600", "700", "755", "777"], correct: 1, explanation: "700 means rwx for owner (7) and no permissions for group or others." },
+      { category: "Users & Permissions", question: "Which command shows the current user's identity?", answers: ["id", "sudo", "su", "passwd"], correct: 0, explanation: "id prints the current user and group IDs. whoami prints only the username." },
+      { category: "Users & Permissions", question: "What does sudo do?", answers: ["Deletes a user", "Runs a command as another user", "Lists permissions", "Changes passwords"], correct: 1, explanation: "sudo executes commands with elevated privileges, usually as root." },
+      { category: "Users & Permissions", question: "Which chmod notation removes write permission from group and others?", answers: ["chmod a+w", "chmod go-w", "chmod u-w", "chmod 777"], correct: 1, explanation: "go-w removes write permission from group and others." },
+      { category: "Users & Permissions", question: "What is the purpose of the /etc/passwd file?", answers: ["Stores encrypted passwords only", "Stores account information", "Stores network routes", "Runs startup services"], correct: 1, explanation: "/etc/passwd contains basic account information; modern password hashes are typically in /etc/shadow." },
+      { category: "Networking", question: "Which command tests connectivity to a remote host?", answers: ["ip", "ping", "netstat", "curl"], correct: 1, explanation: "ping sends ICMP echo requests to test whether a host is reachable." },
+      { category: "Networking", question: "Which command is commonly used to inspect IP addresses and network interfaces?", answers: ["ssh", "traceroute", "ip addr", "dig"], correct: 2, explanation: "ip addr (or ip a) displays addresses assigned to network interfaces." },
+      { category: "Networking", question: "Which port does standard HTTPS use?", answers: ["21", "22", "80", "443"], correct: 3, explanation: "HTTPS normally uses TCP port 443." },
+      { category: "Networking", question: "What is SSH primarily used for?", answers: ["Secure remote shell access", "Domain registration", "File compression", "Package updates"], correct: 0, explanation: "SSH provides encrypted remote command-line access and secure tunneling." },
+      { category: "Networking", question: "Which command performs DNS name resolution queries?", answers: ["dig", "df", "du", "ps"], correct: 0, explanation: "dig queries DNS servers and shows DNS response details." },
+      { category: "Cybersecurity", question: "What is the safest action if you receive an unexpected attachment?", answers: ["Open it immediately", "Verify the sender and scan it", "Forward it to colleagues", "Rename it to .txt"], correct: 1, explanation: "Unexpected attachments should be verified and scanned before opening." },
+      { category: "Cybersecurity", question: "What does least privilege mean?", answers: ["Users receive only required access", "Everyone is root", "Passwords are never required", "All services run publicly"], correct: 0, explanation: "Least privilege limits access and permissions to only what is necessary." },
+      { category: "Cybersecurity", question: "Which password is strongest?", answers: ["password123", "MyBirthday2024", "correct-horse-battery-staple", "qwerty"], correct: 2, explanation: "A long, unique passphrase is generally stronger than predictable words or patterns." },
+      { category: "Cybersecurity", question: "What is a firewall used for?", answers: ["Cooling the CPU", "Filtering network traffic", "Encrypting every file", "Creating backups"], correct: 1, explanation: "A firewall allows or blocks traffic based on configured security rules." },
+      { category: "Cybersecurity", question: "What is phishing?", answers: ["A backup method", "A deceptive attempt to obtain sensitive information", "A Linux filesystem", "An encrypted protocol"], correct: 1, explanation: "Phishing uses deceptive messages or websites to trick people into revealing information." }
+    ];
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const loginForm = document.getElementById("login-form");
-      const registerForm = document.getElementById("register-form");
-      const selector = document.getElementById("language-selector");
-      const poemeList = document.getElementById("poeme-list");
+    let selectedCategory = "All";
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
 
-      if (localStorage.getItem("loggedIn")) {
-        showApp();
-        renderPoems("fr");
+    const quizEl = document.getElementById("quiz");
+    const resultEl = document.getElementById("result");
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const categoryTag = document.getElementById("categoryTag");
+    const countEl = document.getElementById("questionCount");
+    const progressEl = document.getElementById("progress");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const scoreEl = document.getElementById("score");
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function startQuiz() {
+      const pool = selectedCategory === "All" ? questions : questions.filter(q => q.category === selectedCategory);
+      quizQuestions = shuffle(pool).slice(0, Math.min(10, pool.length));
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      scoreEl.textContent = "0";
+      quizEl.style.display = "block";
+      resultEl.classList.remove("visible");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackEl.innerHTML = "";
+      const item = quizQuestions[currentIndex];
+
+      categoryTag.textContent = item.category;
+      questionEl.textContent = item.question;
+      countEl.textContent = `${currentIndex + 1} / ${quizQuestions.length}`;
+      progressEl.style.width = `${((currentIndex) / quizQuestions.length) * 100}%`;
+      answersEl.innerHTML = "";
+
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span>${answer}</span>`;
+        button.addEventListener("click", () => selectAnswer(index));
+        answersEl.appendChild(button);
+      });
+
+      nextBtn.textContent = currentIndex === quizQuestions.length - 1 ? "View results →" : "Next question →";
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      const item = quizQuestions[currentIndex];
+      const buttons = [...answersEl.querySelectorAll(".answer")];
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) button.classList.add("correct");
+      });
+
+      if (selectedIndex === item.correct) {
+        score++;
+        scoreEl.textContent = score;
+        feedbackEl.innerHTML = `<strong>Correct.</strong> ${item.explanation}`;
+      } else {
+        buttons[selectedIndex].classList.add("wrong");
+        feedbackEl.innerHTML = `<strong>Not quite.</strong> ${item.explanation}`;
       }
 
-      if (loginForm) {
-        loginForm.onsubmit = (e) => {
-          e.preventDefault();
-          const username = document.getElementById("username").value;
-          const password = document.getElementById("password").value;
-          const user = JSON.parse(localStorage.getItem(username));
-          if (user && user.password === password) {
-            localStorage.setItem("loggedIn", username);
-            showApp();
-            renderPoems("fr");
-          } else {
-            document.getElementById("error-msg").innerText = "Nom ou mot de passe incorrect.";
-          }
-        };
-      }
+      progressEl.style.width = `${((currentIndex + 1) / quizQuestions.length) * 100}%`;
+      nextBtn.disabled = false;
+    }
 
-      if (registerForm) {
-        registerForm.onsubmit = (e) => {
-          e.preventDefault();
-          const newUser = document.getElementById("new-username").value;
-          const newPass = document.getElementById("new-password").value;
-          localStorage.setItem(newUser, JSON.stringify({ password: newPass }));
-          alert("Compte créé !");
-          document.getElementById("register").style.display = "none";
-        };
-      }
+    function showResult() {
+      quizEl.style.display = "none";
+      resultEl.classList.add("visible");
+      document.getElementById("resultScore").textContent = `${score} / ${quizQuestions.length}`;
+      const ratio = score / quizQuestions.length;
+      document.getElementById("resultMessage").textContent = ratio >= .8
+        ? "Excellent work — your Linux security fundamentals are strong."
+        : ratio >= .5
+          ? "Good effort — review the explanations and try again."
+          : "Keep learning — Linux basics get stronger with practice.";
+    }
 
-      if (selector) {
-        selector.onchange = () => {
-          renderPoems(selector.value);
-        };
-      }
-
-      function renderPoems(lang) {
-        poemeList.innerHTML = "";
-        poems[lang].forEach(text => {
-          const div = document.createElement("div");
-          div.className = "poeme";
-          div.innerText = text;
-
-          const btn = document.createElement("button");
-          btn.className = "copy-btn";
-          btn.innerText = "Copier";
-          btn.onclick = () => navigator.clipboard.writeText(text);
-          div.appendChild(btn);
-
-          poemeList.appendChild(div);
-        });
-      }
-
-      function showApp() {
-        document.getElementById("auth").style.display = "none";
-        document.getElementById("app").style.display = "block";
+    nextBtn.addEventListener("click", () => {
+      if (!answered) return;
+      if (currentIndex < quizQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
       }
     });
 
-    function showRegister() {
-      document.getElementById("register").style.display = "block";
-    }
+    document.getElementById("restartBtn").addEventListener("click", startQuiz);
 
-    function logout() {
-      localStorage.removeItem("loggedIn");
-      location.reload();
-    }
+    document.querySelectorAll(".category-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".category-btn").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        selectedCategory = button.dataset.category;
+        startQuiz();
+      });
+    });
+
+    startQuiz();
   </script>
 </body>
 </html>
