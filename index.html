@@ -3,327 +3,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SafeLinux Quiz — test your Linux commands, permissions, networking, and cybersecurity knowledge.">
+  <meta name="description" content="SafeLinux Quiz — practice Linux commands, permissions, networking, and cybersecurity.">
+  <meta name="theme-color" content="#07111f">
   <title>SafeLinux Quiz</title>
   <style>
     :root {
-      --bg: #07111f;
-      --panel: #101d2e;
-      --panel-2: #16243a;
-      --text: #edf7ff;
-      --muted: #9ab0c8;
-      --accent: #46e5a3;
-      --accent-2: #43a6ff;
-      --danger: #ff6b7a;
-      --warning: #ffc66d;
-      --border: rgba(255,255,255,.09);
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101d2e; --panel2: #16243a; --text: #edf7ff;
+      --muted: #9ab0c8; --accent: #46e5a3; --blue: #43a6ff; --danger: #ff6b7a;
+      --border: rgba(255,255,255,.1); --soft: rgba(255,255,255,.035); --shadow: 0 18px 55px rgba(0,0,0,.18);
     }
-
+    body.light {
+      color-scheme: light;
+      --bg: #f1f6fa; --panel: #fff; --panel2: #edf3f8; --text: #142337;
+      --muted: #5d7084; --accent: #087c53; --blue: #1673c9; --danger: #c93145;
+      --border: rgba(18,42,66,.13); --soft: rgba(18,42,66,.035); --shadow: 0 18px 55px rgba(24,52,78,.09);
+    }
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 15% 15%, rgba(67,166,255,.12), transparent 26rem),
-        radial-gradient(circle at 85% 80%, rgba(70,229,163,.10), transparent 24rem),
-        var(--bg);
-    }
-
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-
-    .app-shell {
-      width: min(1120px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 28px 0 44px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-mark {
-      width: 44px; height: 44px; display: grid; place-items: center;
-      border: 1px solid rgba(70,229,163,.28); border-radius: 12px;
-      background: rgba(70,229,163,.08); color: var(--accent); font-size: 22px;
-      box-shadow: 0 10px 30px rgba(70,229,163,.08);
-    }
-    .brand h1 { margin: 0; font-size: clamp(20px, 3vw, 28px); letter-spacing: -.04em; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: radial-gradient(circle at 12% 12%, color-mix(in srgb, var(--blue) 10%, transparent), transparent 27rem), radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 24rem), var(--bg); transition: background .2s, color .2s; }
+    button, select { font: inherit; } button { cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 32px)); margin: auto; padding: 24px 0 36px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: max-content; }
+    .brand-mark { width: 43px; height: 43px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); font-weight: 900; }
+    .brand h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); letter-spacing: -.045em; }
     .brand h1 span { color: var(--accent); }
-
-    .score-pill, .timer-pill {
-      border: 1px solid var(--border); background: rgba(16,29,46,.75);
-      border-radius: 999px; padding: 9px 14px; color: var(--muted);
-    }
-    .score-pill strong, .timer-pill strong { color: var(--text); }
-
-    .layout { display: grid; grid-template-columns: 220px 1fr; gap: 18px; }
-
-    .sidebar, .quiz-card {
-      border: 1px solid var(--border);
-      background: linear-gradient(145deg, rgba(16,29,46,.96), rgba(11,22,36,.96));
-      border-radius: 18px;
-    }
-
-    .sidebar { padding: 14px; height: fit-content; }
-    .sidebar-label { margin: 4px 8px 10px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
-
-    .category-btn {
-      width: 100%; border: 0; border-radius: 10px; background: transparent;
-      color: var(--muted); padding: 12px; text-align: left; margin: 2px 0;
-      transition: .2s ease;
-    }
-    .category-btn:hover { background: rgba(255,255,255,.04); color: var(--text); }
-    .category-btn.active { background: rgba(70,229,163,.10); color: var(--accent); }
-
-    .quiz-card { min-height: 520px; padding: clamp(20px, 4vw, 38px); position: relative; overflow: hidden; }
-    .quiz-card::after {
-      content: ""; position: absolute; width: 220px; height: 220px; right: -130px; bottom: -160px;
-      border: 1px solid rgba(70,229,163,.12); border-radius: 50%; box-shadow: 0 0 0 30px rgba(70,229,163,.025), 0 0 0 60px rgba(70,229,163,.015);
-    }
-
-    .progress-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
-    .progress-track { height: 6px; flex: 1; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
-    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; }
-    .question-count { color: var(--muted); font-size: 14px; white-space: nowrap; }
-
-    .tag { display: inline-flex; padding: 6px 9px; border-radius: 6px; background: rgba(67,166,255,.10); color: #82bfff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-    .question { max-width: 760px; margin: 17px 0 24px; font-size: clamp(21px, 3vw, 30px); line-height: 1.25; letter-spacing: -.025em; }
-
-    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .answer {
-      min-height: 64px; display: flex; align-items: center; gap: 12px;
-      border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.025);
-      color: var(--text); padding: 12px 14px; text-align: left; transition: .18s ease;
-    }
-    .answer:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(67,166,255,.42); background: rgba(67,166,255,.06); }
-    .answer-letter { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 8px; background: var(--panel-2); color: var(--muted); font-weight: 800; }
-    .answer.correct { border-color: rgba(70,229,163,.55); background: rgba(70,229,163,.10); }
-    .answer.correct .answer-letter { background: var(--accent); color: #062016; }
-    .answer.wrong { border-color: rgba(255,107,122,.55); background: rgba(255,107,122,.09); }
-    .answer.wrong .answer-letter { background: var(--danger); color: white; }
-
-    .feedback { min-height: 58px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+    .tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .control, .score-pill { min-height: 40px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: var(--panel); }
+    .score-pill { display: flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
+    .score-pill strong { color: var(--text); }
+    .theme-btn { min-width: 42px; font-size: 17px; }
+    .layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+    .sidebar, .quiz-card { border: 1px solid var(--border); border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
+    .sidebar { height: fit-content; padding: 14px; }
+    .sidebar-label { margin: 4px 8px 10px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; }
+    .category-btn { display: block; width: 100%; margin: 2px 0; padding: 11px; border: 0; border-radius: 9px; color: var(--muted); text-align: left; background: transparent; transition: .15s; }
+    .category-btn:hover { background: var(--soft); color: var(--text); }
+    .category-btn.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+    .quiz-card { min-height: 530px; padding: clamp(20px, 4vw, 36px); }
+    .progress-wrap { display: flex; align-items: center; gap: 13px; margin-bottom: 26px; }
+    .track { height: 6px; flex: 1; overflow: hidden; border-radius: 10px; background: var(--panel2); }
+    .bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width .3s; }
+    .counter { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .tag { display: inline-flex; padding: 6px 9px; border-radius: 6px; color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, transparent); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .question { max-width: 760px; margin: 16px 0 22px; font-size: clamp(21px, 3vw, 29px); line-height: 1.28; letter-spacing: -.025em; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .answer { min-height: 62px; display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 11px; color: var(--text); text-align: left; background: var(--soft); transition: .16s; }
+    .answer:hover:not(:disabled) { transform: translateY(-2px); border-color: color-mix(in srgb, var(--blue) 55%, var(--border)); }
+    .answer:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 70%, transparent); outline-offset: 2px; }
+    .letter { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); background: var(--panel2); font-weight: 800; }
+    .answer.correct { border-color: color-mix(in srgb, var(--accent) 65%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+    .answer.correct .letter { color: var(--bg); background: var(--accent); }
+    .answer.wrong { border-color: color-mix(in srgb, var(--danger) 65%, transparent); background: color-mix(in srgb, var(--danger) 8%, transparent); }
+    .answer.wrong .letter { color: white; background: var(--danger); }
+    .feedback { min-height: 58px; margin-top: 15px; color: var(--muted); font-size: 14px; line-height: 1.5; }
     .feedback strong { color: var(--text); }
-
-    .actions { display: flex; justify-content: flex-end; min-height: 44px; }
-    .primary-btn, .secondary-btn {
-      border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 800;
-    }
-    .primary-btn { background: var(--accent); color: #07170f; }
-    .primary-btn:disabled { opacity: .35; cursor: not-allowed; }
-    .secondary-btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-
-    .result { display: none; min-height: 440px; place-items: center; text-align: center; }
-    .result.visible { display: grid; }
-    .result-icon { width: 86px; height: 86px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; background: rgba(70,229,163,.10); border: 1px solid rgba(70,229,163,.25); color: var(--accent); font-size: 38px; }
-    .result h2 { margin: 0 0 8px; font-size: 32px; }
-    .result p { color: var(--muted); margin: 0 0 22px; }
-    .result-score { font-size: 48px; font-weight: 900; color: var(--accent); }
-
-    @media (max-width: 760px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { display: flex; gap: 6px; overflow-x: auto; padding: 8px; }
-      .sidebar-label { display: none; }
-      .category-btn { width: auto; white-space: nowrap; margin: 0; }
-      .answers { grid-template-columns: 1fr; }
-      .quiz-card { min-height: 560px; }
-    }
+    .actions { display: flex; justify-content: flex-end; }
+    .primary, .secondary { min-height: 42px; padding: 10px 16px; border: 0; border-radius: 9px; font-weight: 800; }
+    .primary { color: #062016; background: var(--accent); }
+    body.light .primary { color: #fff; }
+    .primary:disabled { opacity: .4; cursor: not-allowed; }
+    .secondary { border: 1px solid var(--border); color: var(--text); background: var(--panel2); }
+    .hint { margin: 13px 0 0; color: var(--muted); font-size: 12px; }
+    .result { display: none; min-height: 450px; align-items: center; justify-content: center; text-align: center; }
+    .result.visible { display: flex; }
+    .result-icon { width: 74px; height: 74px; display: grid; place-items: center; margin: 0 auto 15px; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); font-size: 33px; }
+    .result h2 { margin: 0 0 8px; font-size: 30px; }
+    .result p { color: var(--muted); }
+    .result-score { color: var(--accent); font-size: 42px; font-weight: 900; }
+    .resources { max-width: 680px; margin: 23px auto 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; text-align: left; background: var(--soft); }
+    .resources h3 { margin: 0 0 9px; font-size: 15px; }
+    .resources ul { margin: 0; padding-left: 19px; color: var(--muted); }
+    .resources li { margin: 7px 0; }
+    a { color: var(--blue); }
+    footer { padding-top: 20px; color: var(--muted); text-align: center; font-size: 12px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 780px) { .topbar { align-items: flex-start; flex-direction: column; } .tools { justify-content: flex-start; } .layout { grid-template-columns: 1fr; } .sidebar { display: flex; gap: 5px; overflow-x: auto; padding: 8px; } .sidebar-label { display: none; } .category-btn { width: auto; min-width: max-content; margin: 0; padding: 9px 11px; } }
+    @media (max-width: 560px) { .shell { width: min(100% - 20px, 1120px); padding-top: 14px; } .answers { grid-template-columns: 1fr; } .quiz-card { min-height: 570px; padding: 19px; } .control { max-width: 160px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <main class="app-shell">
+  <main class="shell">
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">$_</div>
-        <h1>SafeLinux <span>Quiz</span></h1>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">$_</div><h1>SafeLinux <span>Quiz</span></h1></div>
+      <div class="tools">
+        <label class="sr-only" for="country">Country or region</label>
+        <select class="control" id="country" title="Choose your East African country or region">
+          <option value="ke">🇰🇪 Kenya</option><option value="tz">🇹🇿 Tanzania</option><option value="ug">🇺🇬 Uganda</option><option value="rw">🇷🇼 Rwanda</option><option value="bi">🇧🇮 Burundi</option><option value="et">🇪🇹 Ethiopia</option><option value="so">🇸🇴 Somalia</option><option value="ss">🇸🇸 South Sudan</option><option value="er">🇪🇷 Eritrea</option><option value="dj">🇩🇯 Djibouti</option>
+        </select>
+        <label class="sr-only" for="language">Interface language</label>
+        <select class="control" id="language" title="Interface language"><option value="en">English</option><option value="sw">Kiswahili</option></select>
+        <button class="control theme-btn" id="themeBtn" type="button" aria-label="Toggle light and dark mode" title="Toggle theme">☀️</button>
+        <button class="control" id="soundBtn" type="button" aria-pressed="true" title="Toggle answer sounds">🔊</button>
+        <div class="score-pill"><span data-i18n="score">Score</span><strong id="score">0</strong></div>
       </div>
-      <div class="score-pill">Score <strong id="score">0</strong></div>
     </header>
 
     <div class="layout">
       <aside class="sidebar" aria-label="Quiz categories">
-        <p class="sidebar-label">Categories</p>
-        <button class="category-btn active" data-category="All">All topics</button>
-        <button class="category-btn" data-category="Commands">Commands</button>
-        <button class="category-btn" data-category="Users & Permissions">Users & Permissions</button>
-        <button class="category-btn" data-category="Networking">Networking</button>
-        <button class="category-btn" data-category="Cybersecurity">Cybersecurity</button>
+        <p class="sidebar-label" data-i18n="categories">Categories</p>
+        <button class="category-btn active" data-category="All" data-i18n="all">All topics</button>
+        <button class="category-btn" data-category="Commands" data-i18n="commands">Commands</button>
+        <button class="category-btn" data-category="Users & Permissions" data-i18n="permissions">Users &amp; Permissions</button>
+        <button class="category-btn" data-category="Networking" data-i18n="networking">Networking</button>
+        <button class="category-btn" data-category="Cybersecurity" data-i18n="cybersecurity">Cybersecurity</button>
       </aside>
 
-      <section class="quiz-card">
+      <section class="quiz-card" aria-label="Linux quiz">
         <div id="quiz">
-          <div class="progress-wrap">
-            <div class="progress-track"><div class="progress-bar" id="progress"></div></div>
-            <div class="question-count" id="questionCount">1 / 10</div>
-          </div>
-          <span class="tag" id="categoryTag">Commands</span>
-          <h2 class="question" id="question">Loading question…</h2>
+          <div class="progress-wrap"><div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><div class="bar" id="progress"></div></div><div class="counter" id="counter">1 / 25</div></div>
+          <span class="tag" id="tag">Commands</span>
+          <h2 class="question" id="question">Loading…</h2>
           <div class="answers" id="answers"></div>
           <div class="feedback" id="feedback" aria-live="polite"></div>
-          <div class="actions">
-            <button class="primary-btn" id="nextBtn" disabled>Next question →</button>
-          </div>
+          <div class="actions"><button class="primary" id="nextBtn" type="button" disabled data-i18n="next">Next question →</button></div>
+          <p class="hint" id="hint">Quiz questions are currently in English. Your language choice personalizes the interface.</p>
         </div>
-
-        <div class="result" id="result">
-          <div>
-            <div class="result-icon">✓</div>
-            <h2>Quiz complete</h2>
-            <p id="resultMessage">Strong Linux fundamentals.</p>
-            <div class="result-score" id="resultScore">0 / 10</div>
-            <div style="margin-top:20px"><button class="secondary-btn" id="restartBtn">Restart quiz</button></div>
-          </div>
-        </div>
+        <div class="result" id="result"><div>
+          <div class="result-icon" aria-hidden="true">✓</div><h2 data-i18n="complete">Quiz complete</h2><p id="resultMessage"></p><div class="result-score" id="resultScore">0 / 25</div>
+          <div class="resources" id="resources"></div>
+          <div style="margin-top:18px"><button class="secondary" id="restartBtn" type="button" data-i18n="restart">Restart quiz</button></div>
+        </div></div>
       </section>
     </div>
+    <footer>© Veikkod Dev 2027</footer>
   </main>
 
   <script>
     const questions = [
-      { category: "Commands", question: "Which command lists files and directories in the current directory?", answers: ["ls", "cd", "pwd", "mkdir"], correct: 0, explanation: "ls lists directory contents. pwd prints the current directory." },
-      { category: "Commands", question: "Which command displays the pathname of the current working directory?", answers: ["whoami", "pwd", "tree", "dir"], correct: 1, explanation: "pwd means 'print working directory'." },
-      { category: "Commands", question: "What does the grep command do?", answers: ["Renames files", "Searches text patterns", "Shows disk usage", "Downloads files"], correct: 1, explanation: "grep searches files or input for matching text patterns." },
-      { category: "Commands", question: "Which command changes file ownership?", answers: ["chmod", "chown", "chgrp", "stat"], correct: 1, explanation: "chown changes a file's owner and optionally its group." },
-      { category: "Commands", question: "Which command creates an empty file or updates a file's timestamp?", answers: ["touch", "cat", "echo", "cp"], correct: 0, explanation: "touch creates an empty file or updates an existing file's timestamps." },
-      { category: "Users & Permissions", question: "Which numeric permission represents read, write, and execute for the owner?", answers: ["600", "700", "755", "777"], correct: 1, explanation: "700 means rwx for owner (7) and no permissions for group or others." },
-      { category: "Users & Permissions", question: "Which command shows the current user's identity?", answers: ["id", "sudo", "su", "passwd"], correct: 0, explanation: "id prints the current user and group IDs. whoami prints only the username." },
-      { category: "Users & Permissions", question: "What does sudo do?", answers: ["Deletes a user", "Runs a command as another user", "Lists permissions", "Changes passwords"], correct: 1, explanation: "sudo executes commands with elevated privileges, usually as root." },
-      { category: "Users & Permissions", question: "Which chmod notation removes write permission from group and others?", answers: ["chmod a+w", "chmod go-w", "chmod u-w", "chmod 777"], correct: 1, explanation: "go-w removes write permission from group and others." },
-      { category: "Users & Permissions", question: "What is the purpose of the /etc/passwd file?", answers: ["Stores encrypted passwords only", "Stores account information", "Stores network routes", "Runs startup services"], correct: 1, explanation: "/etc/passwd contains basic account information; modern password hashes are typically in /etc/shadow." },
-      { category: "Networking", question: "Which command tests connectivity to a remote host?", answers: ["ip", "ping", "netstat", "curl"], correct: 1, explanation: "ping sends ICMP echo requests to test whether a host is reachable." },
-      { category: "Networking", question: "Which command is commonly used to inspect IP addresses and network interfaces?", answers: ["ssh", "traceroute", "ip addr", "dig"], correct: 2, explanation: "ip addr (or ip a) displays addresses assigned to network interfaces." },
-      { category: "Networking", question: "Which port does standard HTTPS use?", answers: ["21", "22", "80", "443"], correct: 3, explanation: "HTTPS normally uses TCP port 443." },
-      { category: "Networking", question: "What is SSH primarily used for?", answers: ["Secure remote shell access", "Domain registration", "File compression", "Package updates"], correct: 0, explanation: "SSH provides encrypted remote command-line access and secure tunneling." },
-      { category: "Networking", question: "Which command performs DNS name resolution queries?", answers: ["dig", "df", "du", "ps"], correct: 0, explanation: "dig queries DNS servers and shows DNS response details." },
-      { category: "Cybersecurity", question: "What is the safest action if you receive an unexpected attachment?", answers: ["Open it immediately", "Verify the sender and scan it", "Forward it to colleagues", "Rename it to .txt"], correct: 1, explanation: "Unexpected attachments should be verified and scanned before opening." },
-      { category: "Cybersecurity", question: "What does least privilege mean?", answers: ["Users receive only required access", "Everyone is root", "Passwords are never required", "All services run publicly"], correct: 0, explanation: "Least privilege limits access and permissions to only what is necessary." },
-      { category: "Cybersecurity", question: "Which password is strongest?", answers: ["password123", "MyBirthday2024", "correct-horse-battery-staple", "qwerty"], correct: 2, explanation: "A long, unique passphrase is generally stronger than predictable words or patterns." },
-      { category: "Cybersecurity", question: "What is a firewall used for?", answers: ["Cooling the CPU", "Filtering network traffic", "Encrypting every file", "Creating backups"], correct: 1, explanation: "A firewall allows or blocks traffic based on configured security rules." },
-      { category: "Cybersecurity", question: "What is phishing?", answers: ["A backup method", "A deceptive attempt to obtain sensitive information", "A Linux filesystem", "An encrypted protocol"], correct: 1, explanation: "Phishing uses deceptive messages or websites to trick people into revealing information." }
+      {category:"Commands",question:"Which command lists files and directories in the current directory?",answers:["ls","cd","pwd","mkdir"],correct:0,explanation:"ls lists directory contents."},
+      {category:"Commands",question:"Which command prints the current working directory?",answers:["whoami","pwd","tree","dir"],correct:1,explanation:"pwd means 'print working directory'."},
+      {category:"Commands",question:"What does grep do?",answers:["Renames files","Searches text for a pattern","Shows disk usage","Downloads files"],correct:1,explanation:"grep searches input or files for matching text patterns."},
+      {category:"Commands",question:"Which command changes file ownership?",answers:["chmod","chown","chgrp","stat"],correct:1,explanation:"chown changes a file's owner and optionally its group."},
+      {category:"Commands",question:"Which command creates an empty file or updates its timestamp?",answers:["touch","cat","echo","cp"],correct:0,explanation:"touch creates an empty file or updates an existing file's timestamps."},
+      {category:"Commands",question:"Which command shows running processes?",answers:["ps","mkdir","chmod","find"],correct:0,explanation:"ps reports a snapshot of active processes; top provides a live view."},
+      {category:"Commands",question:"Which command displays available disk space on mounted filesystems?",answers:["du","df","free","lsblk"],correct:1,explanation:"df reports filesystem disk-space usage."},
+      {category:"Users & Permissions",question:"Which numeric permission means read, write, and execute for the owner only?",answers:["600","700","755","777"],correct:1,explanation:"700 gives the owner rwx (7) and grants no permissions to group or others."},
+      {category:"Users & Permissions",question:"Which command displays your user and group IDs?",answers:["id","sudo","su","passwd"],correct:0,explanation:"id prints the current user ID and group memberships."},
+      {category:"Users & Permissions",question:"What does sudo do?",answers:["Deletes a user","Runs a command with another user's privileges","Lists file permissions","Changes a hostname"],correct:1,explanation:"sudo runs a command with elevated privileges, subject to system policy."},
+      {category:"Users & Permissions",question:"Which chmod expression removes write permission from group and others?",answers:["a+w","go-w","u-w","777"],correct:1,explanation:"go-w removes write permission from group and others."},
+      {category:"Users & Permissions",question:"What information is generally stored in /etc/passwd?",answers:["Account details","Only encrypted passwords","Network routes","Browser history"],correct:0,explanation:"/etc/passwd stores basic account information; password hashes are generally kept in /etc/shadow."},
+      {category:"Users & Permissions",question:"Which command can add an existing user to a supplementary group?",answers:["usermod -aG","chmod -R","passwd -g","groupdel -u"],correct:0,explanation:"usermod -aG group user appends the user to supplementary group membership."},
+      {category:"Users & Permissions",question:"What does permission 644 mean for a regular file?",answers:["Owner rw; group and others r","Owner rwx; everyone else r","Everyone rw","Owner r; group rw"],correct:0,explanation:"644 is rw-r--r--: owner can read/write; group and others can read."},
+      {category:"Networking",question:"Which command is commonly used to test whether a host responds over the network?",answers:["ip","ping","chmod","tar"],correct:1,explanation:"ping sends ICMP echo requests to test reachability; some networks block ICMP."},
+      {category:"Networking",question:"Which command displays IP addresses assigned to network interfaces?",answers:["ssh","traceroute","ip addr","dig"],correct:2,explanation:"ip addr (or ip a) displays network interface addresses."},
+      {category:"Networking",question:"Which port is conventionally used by HTTPS?",answers:["21","22","80","443"],correct:3,explanation:"HTTPS conventionally uses TCP port 443."},
+      {category:"Networking",question:"What is SSH primarily used for?",answers:["Secure remote shell access","Domain registration","File compression","Package updates"],correct:0,explanation:"SSH provides encrypted remote command-line access and secure tunneling."},
+      {category:"Networking",question:"Which command can query DNS records?",answers:["dig","df","du","ps"],correct:0,explanation:"dig queries DNS and displays response details."},
+      {category:"Networking",question:"What does a default gateway do?",answers:["Stores local passwords","Forwards traffic to other networks","Assigns file permissions","Encrypts a hard drive"],correct:1,explanation:"A default gateway forwards traffic destined for networks the host is not directly connected to."},
+      {category:"Cybersecurity",question:"What should you do with an unexpected email attachment?",answers:["Open it to check","Verify the sender and scan it before opening","Forward it to everyone","Disable antivirus first"],correct:1,explanation:"Verify unexpected attachments through a trusted channel and scan them before opening."},
+      {category:"Cybersecurity",question:"What does the principle of least privilege mean?",answers:["Give users only the access they need","Make every user an administrator","Never use passwords","Expose all services publicly"],correct:0,explanation:"Least privilege limits permissions to what is needed for a task."},
+      {category:"Cybersecurity",question:"Which password practice is strongest?",answers:["Reuse one password everywhere","Use a long, unique passphrase for each account","Use your birthday","Share passwords with teammates"],correct:1,explanation:"Use unique, long passwords or passphrases; a password manager can help."},
+      {category:"Cybersecurity",question:"What is a firewall designed to do?",answers:["Cool the processor","Filter network traffic using rules","Create backups","Repair a filesystem"],correct:1,explanation:"Firewalls allow or block network traffic based on configured rules."},
+      {category:"Cybersecurity",question:"What is phishing?",answers:["A backup strategy","A deceptive attempt to steal information or access","A Linux filesystem","A network cable type"],correct:1,explanation:"Phishing uses deceptive messages or pages to trick people into sharing sensitive information or taking unsafe actions."}
     ];
 
-    let selectedCategory = "All";
-    let quizQuestions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let answered = false;
+    const copy = {
+      en:{score:"Score",categories:"Categories",all:"All topics",commands:"Commands",permissions:"Users & Permissions",networking:"Networking",cybersecurity:"Cybersecurity",next:"Next question →",complete:"Quiz complete",restart:"Restart quiz",correct:"Correct!",incorrect:"Not quite.",excellent:"Excellent work — your Linux security fundamentals are strong.",good:"Good effort — review the topics below and try again.",keep:"Keep learning — the resources below are a good place to start.",resources:"Recommended learning for your missed topics",current:"Quiz questions are currently in English. Your language choice personalizes the interface."},
+      sw:{score:"Alama",categories:"Mada",all:"Mada zote",commands:"Amri",permissions:"Watumiaji na ruhusa",networking:"Mitandao",cybersecurity:"Usalama wa mtandao",next:"Swali linalofuata →",complete:"Jaribio limekamilika",restart:"Anza tena",correct:"Sahihi!",incorrect:"Si sahihi.",excellent:"Hongera — una msingi mzuri wa Linux na usalama.",good:"Umejitahidi — pitia mada hapa chini kisha ujaribu tena.",keep:"Endelea kujifunza — anza na nyenzo zilizopendekezwa hapa chini.",resources:"Nyenzo za kujifunza mada ulizokosea",current:"Maswali ya jaribio kwa sasa yako kwa Kiingereza. Chaguo la lugha hubadilisha kiolesura."}
+    };
+    const countryDefault = {ke:"en",tz:"sw",ug:"en",rw:"en",bi:"sw",et:"en",so:"en",ss:"en",er:"en",dj:"en"};
+    const categoryLabels = {"Users & Permissions":{en:"Users & Permissions",sw:"Watumiaji na ruhusa"},Commands:{en:"Commands",sw:"Amri"},Networking:{en:"Networking",sw:"Mitandao"},Cybersecurity:{en:"Cybersecurity",sw:"Usalama wa mtandao"}};
+    let selectedCategory="All", pool=[], index=0, score=0, missed=new Set(), locked=false, soundOn=true, lang="en";
+    const $=id=>document.getElementById(id);
+    const country=$("country"), language=$("language"), quiz=$("quiz"), result=$("result"), answersEl=$("answers"), next=$("nextBtn");
 
-    const quizEl = document.getElementById("quiz");
-    const resultEl = document.getElementById("result");
-    const questionEl = document.getElementById("question");
-    const answersEl = document.getElementById("answers");
-    const categoryTag = document.getElementById("categoryTag");
-    const countEl = document.getElementById("questionCount");
-    const progressEl = document.getElementById("progress");
-    const feedbackEl = document.getElementById("feedback");
-    const nextBtn = document.getElementById("nextBtn");
-    const scoreEl = document.getElementById("score");
-
-    function shuffle(items) {
-      return [...items].sort(() => Math.random() - 0.5);
+    function setLanguage(value){lang=value; document.documentElement.lang=value; document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(copy[value][key])el.textContent=copy[value][key];}); $("hint").textContent=copy[value].current; renderQuestion();}
+    function applySavedPreferences(){
+      try { const saved=JSON.parse(localStorage.getItem("safelinux-preferences")||"{}"); if(saved.country&&country.querySelector(`[value="${saved.country}"]`))country.value=saved.country; if(saved.theme==="light")document.body.classList.add("light"); if(saved.sound===false)soundOn=false; }
+      catch(_){ }
+      language.value=countryDefault[country.value]||"en"; setLanguage(language.value); updateSoundButton();
     }
-
-    function startQuiz() {
-      const pool = selectedCategory === "All" ? questions : questions.filter(q => q.category === selectedCategory);
-      quizQuestions = shuffle(pool).slice(0, Math.min(10, pool.length));
-      currentIndex = 0;
-      score = 0;
-      answered = false;
-      scoreEl.textContent = "0";
-      quizEl.style.display = "block";
-      resultEl.classList.remove("visible");
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      answered = false;
-      nextBtn.disabled = true;
-      feedbackEl.innerHTML = "";
-      const item = quizQuestions[currentIndex];
-
-      categoryTag.textContent = item.category;
-      questionEl.textContent = item.question;
-      countEl.textContent = `${currentIndex + 1} / ${quizQuestions.length}`;
-      progressEl.style.width = `${((currentIndex) / quizQuestions.length) * 100}%`;
-      answersEl.innerHTML = "";
-
-      item.answers.forEach((answer, index) => {
-        const button = document.createElement("button");
-        button.className = "answer";
-        button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span>${answer}</span>`;
-        button.addEventListener("click", () => selectAnswer(index));
-        answersEl.appendChild(button);
-      });
-
-      nextBtn.textContent = currentIndex === quizQuestions.length - 1 ? "View results →" : "Next question →";
-    }
-
-    function selectAnswer(selectedIndex) {
-      if (answered) return;
-      answered = true;
-      const item = quizQuestions[currentIndex];
-      const buttons = [...answersEl.querySelectorAll(".answer")];
-
-      buttons.forEach((button, index) => {
-        button.disabled = true;
-        if (index === item.correct) button.classList.add("correct");
-      });
-
-      if (selectedIndex === item.correct) {
-        score++;
-        scoreEl.textContent = score;
-        feedbackEl.innerHTML = `<strong>Correct.</strong> ${item.explanation}`;
-      } else {
-        buttons[selectedIndex].classList.add("wrong");
-        feedbackEl.innerHTML = `<strong>Not quite.</strong> ${item.explanation}`;
-      }
-
-      progressEl.style.width = `${((currentIndex + 1) / quizQuestions.length) * 100}%`;
-      nextBtn.disabled = false;
-    }
-
-    function showResult() {
-      quizEl.style.display = "none";
-      resultEl.classList.add("visible");
-      document.getElementById("resultScore").textContent = `${score} / ${quizQuestions.length}`;
-      const ratio = score / quizQuestions.length;
-      document.getElementById("resultMessage").textContent = ratio >= .8
-        ? "Excellent work — your Linux security fundamentals are strong."
-        : ratio >= .5
-          ? "Good effort — review the explanations and try again."
-          : "Keep learning — Linux basics get stronger with practice.";
-    }
-
-    nextBtn.addEventListener("click", () => {
-      if (!answered) return;
-      if (currentIndex < quizQuestions.length - 1) {
-        currentIndex++;
-        renderQuestion();
-      } else {
-        showResult();
-      }
-    });
-
-    document.getElementById("restartBtn").addEventListener("click", startQuiz);
-
-    document.querySelectorAll(".category-btn").forEach(button => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll(".category-btn").forEach(item => item.classList.remove("active"));
-        button.classList.add("active");
-        selectedCategory = button.dataset.category;
-        startQuiz();
-      });
-    });
-
-    startQuiz();
+    function savePreferences(){localStorage.setItem("safelinux-preferences",JSON.stringify({country:country.value,language:language.value,theme:document.body.classList.contains("light")?"light":"dark",sound:soundOn}));}
+    function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+    function startQuiz(){const list=selectedCategory==="All"?questions:questions.filter(q=>q.category===selectedCategory);pool=shuffle(list).slice(0,25);index=0;score=0;missed=new Set();locked=false;$("score").textContent="0";quiz.style.display="block";result.classList.remove("visible");renderQuestion();}
+    function renderQuestion(){if(!pool.length)return; const item=pool[index];locked=false;next.disabled=true;next.textContent=copy[lang].next;$("tag").textContent=categoryLabels[item.category][lang]||item.category;$("question").textContent=item.question;$("counter").textContent=`${index+1} / ${pool.length}`;const bar=(index/pool.length)*100;$("progress").style.width=`${bar}%`;document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow",String(index));$("feedback").textContent="";answersEl.replaceChildren();item.answers.forEach((text,i)=>{const b=document.createElement("button");b.type="button";b.className="answer";const key=document.createElement("span");key.className="letter";key.textContent=String.fromCharCode(65+i);const label=document.createElement("span");label.textContent=text;b.append(key,label);b.addEventListener("click",()=>choose(i));answersEl.appendChild(b);});}
+    function beep(isCorrect){if(!soundOn)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;const ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=isCorrect?740:220;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.02);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+(isCorrect?.2:.32));osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+(isCorrect?.21:.33));osc.onended=()=>ctx.close();}catch(_){}}
+    function choose(choice){if(locked)return;locked=true;const item=pool[index],buttons=[...answersEl.children],ok=choice===item.correct;buttons.forEach((b,i)=>{b.disabled=true;if(i===item.correct)b.classList.add("correct");});if(ok){score++;$("score").textContent=String(score);$("feedback").innerHTML=`<strong>${copy[lang].correct}</strong> ${item.explanation}`;}else{buttons[choice].classList.add("wrong");missed.add(item.category);$("feedback").innerHTML=`<strong>${copy[lang].incorrect}</strong> ${item.explanation}`;}beep(ok);$("progress").style.width=`${((index+1)/pool.length)*100}%`;document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow",String(index+1));next.disabled=false;}
+    function getResources(){const map={Commands:["<a href=\"https://linuxjourney.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Linux Journey — command-line fundamentals</a>","<a href=\"https://ubuntu.com/tutorials/command-line-for-beginners\" target=\"_blank\" rel=\"noopener noreferrer\">Ubuntu — command line for beginners</a>"],"Users & Permissions":["<a href=\"https://ubuntu.com/server/docs/security-users\" target=\"_blank\" rel=\"noopener noreferrer\">Ubuntu Server — users and security</a>","<a href=\"https://linuxjourney.com/lesson/file-permissions\" target=\"_blank\" rel=\"noopener noreferrer\">Linux Journey — file permissions</a>"],Networking:["<a href=\"https://www.netacad.com/courses/networking\" target=\"_blank\" rel=\"noopener noreferrer\">Cisco Networking Academy — networking courses</a>","<a href=\"https://www.cloudflare.com/learning/network-layer/what-is-a-computer-network/\" target=\"_blank\" rel=\"noopener noreferrer\">Cloudflare Learning — networking basics</a>"],Cybersecurity:["<a href=\"https://www.netacad.com/courses/cybersecurity\" target=\"_blank\" rel=\"noopener noreferrer\">Cisco Networking Academy — cybersecurity courses</a>","<a href=\"https://www.cisa.gov/secure-our-world\" target=\"_blank\" rel=\"noopener noreferrer\">CISA — Secure Our World</a>"]};return [...missed].flatMap(c=>map[c]||[]);}
+    function finish(){quiz.style.display="none";result.classList.add("visible");$("resultScore").textContent=`${score} / ${pool.length}`;const ratio=score/pool.length;$("resultMessage").textContent=ratio>=.8?copy[lang].excellent:ratio>=.5?copy[lang].good:copy[lang].keep;const links=getResources(), box=$("resources");box.replaceChildren();if(links.length){const h=document.createElement("h3");h.textContent=copy[lang].resources;const ul=document.createElement("ul");links.forEach(html=>{const li=document.createElement("li");li.innerHTML=html;ul.appendChild(li);});box.append(h,ul);box.style.display="block";}else{box.style.display="none";}}
+    next.addEventListener("click",()=>{if(!locked)return;if(index<pool.length-1){index++;renderQuestion();}else finish();});
+    $("restartBtn").addEventListener("click",startQuiz);
+    document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".category-btn").forEach(x=>x.classList.remove("active"));btn.classList.add("active");selectedCategory=btn.dataset.category;startQuiz();}));
+    country.addEventListener("change",()=>{language.value=countryDefault[country.value]||"en";setLanguage(language.value);savePreferences();});
+    language.addEventListener("change",()=>{setLanguage(language.value);savePreferences();});
+    $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light");savePreferences();});
+    function updateSoundButton(){$("soundBtn").textContent=soundOn?"🔊":"🔇";$("soundBtn").setAttribute("aria-pressed",String(soundOn));$("soundBtn").title=soundOn?"Mute answer sounds":"Enable answer sounds";}
+    $("soundBtn").addEventListener("click",()=>{soundOn=!soundOn;updateSoundButton();savePreferences();});
+    applySavedPreferences();startQuiz();
   </script>
 </body>
 </html>
